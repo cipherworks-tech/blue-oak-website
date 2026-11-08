@@ -42,7 +42,7 @@ export async function submitLead(
   payload: Record<string, unknown>
 ): Promise<SubmitResult> {
   // 1. Check webhook is configured
-  const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL as string | undefined;
+  const webhookUrl = "/api/leads";
   if (!webhookUrl) {
     console.error(
       "[BlueOak] VITE_LEAD_WEBHOOK_URL is not configured. " +
