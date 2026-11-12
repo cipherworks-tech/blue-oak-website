@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { ArrowRight, CheckCircle } from "lucide-react";
 import { submitLead } from "@/lib/webhook";
@@ -9,6 +9,13 @@ export default function CommunityImpactApplication() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+
+  useLayoutEffect(() => {
+    if (submitted) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [submitted]);
+
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
