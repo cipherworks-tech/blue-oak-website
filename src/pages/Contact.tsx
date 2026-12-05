@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -56,6 +56,12 @@ function MessageForm({ regionalMarket }: MessageFormProps) {
   const [selectedMarket, setSelectedMarket] = useState<
     MarketKey | ""
   >(regionalMarket ?? preferredMarket ?? "");
+
+  useEffect(() => {
+    if (!regionalMarket && !selectedMarket && preferredMarket) {
+      setSelectedMarket(preferredMarket);
+    }
+  }, [regionalMarket, selectedMarket, preferredMarket]);
 
   const effectiveMarket = regionalMarket ?? selectedMarket;
 

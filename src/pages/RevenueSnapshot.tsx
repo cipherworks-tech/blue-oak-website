@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight, CheckCircle, Eye, TrendingUp, Phone,
@@ -87,6 +87,13 @@ function SnapshotForm() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { market: knownMarket, setMarket } = useMarketPreference();
+  const [selectedMarket, setSelectedMarket] = useState<"US" | "JM" | "">(knownMarket ?? "");
+
+  useEffect(() => {
+    if (!selectedMarket && knownMarket) {
+      setSelectedMarket(knownMarket);
+    }
+  }, [knownMarket, selectedMarket]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -221,8 +228,16 @@ function SnapshotForm() {
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Market *</label>
-          <select required name="market" defaultValue={knownMarket ?? ""}
-            onChange={(e) => { const v = e.target.value; if (v === "US" || v === "JM") setMarket(v); }}
+          <select required name="market" value={selectedMarket}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "US" || v === "JM") {
+                setSelectedMarket(v);
+                setMarket(v);
+              } else {
+                setSelectedMarket("");
+              }
+            }}
             className={`${inputClass} appearance-none`}>
             <option value="">Select market</option>
             <option value="US">United States</option>

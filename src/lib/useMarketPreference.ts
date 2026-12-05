@@ -25,10 +25,14 @@ import {
 import type { MarketKey } from "@/lib/marketConfig";
 
 export function useMarketPreference() {
-  const [market, setMarketState] = useState<MarketKey | null>(() => getStoredMarket());
+  const [market, setMarketState] = useState<MarketKey | null>(null);
   const [hint, setHint] = useState<MarketHint>("unknown");
 
   useEffect(() => {
+    // Load browser-only preferences after the initial render to keep
+    // server output and the first hydration render consistent.
+    setMarketState(getStoredMarket());
+
     // Hint is computed client-side only; never authoritative, never persisted
     // as if it were a confirmed selection.
     setHint(hintMarket());

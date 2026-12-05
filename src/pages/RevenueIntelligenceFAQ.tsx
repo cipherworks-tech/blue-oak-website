@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { ArrowRight, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { marketFromPath, marketPath } from "@/lib/marketRoutes";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -53,6 +54,38 @@ const FAQ_SECTIONS = [
 ];
 
 export default function RevenueIntelligenceFAQ() {
+  const [location] = useLocation();
+  const activeMarket = marketFromPath(location);
+
+  const marketFaqSection = activeMarket === "US"
+    ? {
+        section: "United States",
+        faqs: [
+          { q: "Where does Blue Oak serve U.S. businesses?", a: "Blue Oak is based in Detroit, Michigan and serves businesses across the United States." },
+          { q: "What entity provides U.S. services?", a: "U.S. services are provided by Blue Oak Automation LLC, a Michigan limited liability company." },
+          { q: "What currency is used for U.S. pricing?", a: "U.S. services are priced in U.S. dollars (USD). See the U.S. pricing page for current service tiers." },
+          { q: "How can a U.S. business contact Blue Oak?", a: "Contact Blue Oak at +1 (248) 988-0542 or info@blueoakautomation.com to discuss your business and its revenue infrastructure needs." },
+        ],
+      }
+    : activeMarket === "JM"
+      ? {
+          section: "Jamaica",
+          faqs: [
+            { q: "Where does Blue Oak serve Jamaican businesses?", a: "Blue Oak is based in Mandeville, Manchester and serves businesses across Jamaica." },
+            { q: "What communication channels support Jamaica-market services?", a: "Jamaica-market systems are designed around WhatsApp-first business communication, with workflows configured to suit each business." },
+            { q: "What currency is used for Jamaica pricing?", a: "Jamaica-market services are priced in Jamaican dollars (JMD). See the Jamaica pricing page for current service tiers." },
+            { q: "How can a Jamaican business contact Blue Oak?", a: "Contact Blue Oak on WhatsApp at 876-307-8916 or by email at info@blueoakautomation.com." },
+          ],
+        }
+      : null;
+
+  const visibleSections = [
+    ...FAQ_SECTIONS.filter((section) =>
+      section.section !== "Jamaica & United States" || activeMarket === null
+    ),
+    ...(marketFaqSection ? [marketFaqSection] : []),
+  ];
+
   return (
     <div className="pt-24 min-h-screen text-foreground">
 
@@ -69,7 +102,7 @@ export default function RevenueIntelligenceFAQ() {
               Revenue Infrastructure — Questions &amp; Answers
             </motion.h1>
             <motion.p variants={fadeUp} className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Everything you need to understand about revenue recovery, revenue infrastructure, AI automation, and how Blue Oak operates across Jamaica and the United States.
+              {activeMarket === "US" ? "Answers to common questions about revenue recovery, Revenue Infrastructure™, AI-supported systems, and how Blue Oak serves businesses across the United States." : activeMarket === "JM" ? "Answers to common questions about revenue recovery, Revenue Infrastructure™, AI-supported systems, and how Blue Oak serves businesses across Jamaica." : "Everything you need to understand about revenue recovery, revenue infrastructure, AI automation, and how Blue Oak serves businesses across its markets."}
             </motion.p>
           </motion.div>
         </div>
@@ -78,7 +111,7 @@ export default function RevenueIntelligenceFAQ() {
       {/* ── FAQ SECTIONS ── */}
       <section className="py-16 px-4">
         <div className="container mx-auto max-w-4xl space-y-14">
-          {FAQ_SECTIONS.map((section, si) => (
+          {visibleSections.map((section, si) => (
             <motion.div
               key={si}
               initial={{ opacity: 0, y: 20 }}
@@ -109,7 +142,7 @@ export default function RevenueIntelligenceFAQ() {
               A Revenue Snapshot™ is a complimentary initial review. A Revenue Infrastructure Assessment™ is the comprehensive paid diagnostic that gives you a complete picture of your gaps.
             </p>
             <Button size="lg" asChild className="font-semibold px-10">
-              <Link href="/contact">Request Revenue Snapshot™ <ArrowRight className="ml-2 w-4 h-4" /></Link>
+              <Link href={activeMarket ? marketPath(activeMarket, "contact") : "/contact"}>Request Revenue Snapshot™ <ArrowRight className="ml-2 w-4 h-4" /></Link>
             </Button>
           </motion.div>
         </div>

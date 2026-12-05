@@ -1,10 +1,10 @@
-import { useRoute } from "wouter";
+import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Clock, Tag } from "lucide-react";
-import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { getBlogPostBySlug, getAllBlogPosts } from "@/lib/blogPosts";
 import NotFound from "@/pages/not-found";
+import { marketFromPath, marketPath } from "@/lib/marketRoutes";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -75,9 +75,26 @@ function renderMarkdown(content: string) {
 }
 
 export default function BlogPost() {
-  const [, params] = useRoute("/blog/:slug");
-  const slug = params?.slug ?? "";
+  const [location] = useLocation();
+  const activeMarket = marketFromPath(location);
+
+  const slug =
+    location.match(/^\/(?:us|jm)\/blog\/([^/?#]+)/i)?.[1] ??
+    location.match(/^\/blog\/([^/?#]+)/i)?.[1] ??
+    "";
+
   const post = getBlogPostBySlug(slug);
+
+  const blogPath = activeMarket
+    ? marketPath(activeMarket, "blog")
+    : "/blog";
+
+  const contactPath = activeMarket
+    ? marketPath(activeMarket, "contact")
+    : "/contact";
+
+  const articlePath = (articleSlug: string) =>
+    `${blogPath.replace(/\/$/, "")}/${encodeURIComponent(articleSlug)}`;
 
   if (!post) return <NotFound />;
 
@@ -93,7 +110,7 @@ export default function BlogPost() {
           <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.09 } } }}>
 
             <motion.div variants={fadeUp}>
-              <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-8">
+              <Link href={blogPath} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-8">
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to Blog
               </Link>
@@ -148,7 +165,7 @@ export default function BlogPost() {
               Request a Revenue Snapshot™ to see where revenue may be slipping through your business.
             </p>
             <Button size="lg" asChild className="font-semibold px-10">
-              <Link href="/contact">
+              <Link href={contactPath}>
                 Book a Revenue Snapshot™
                 <ArrowRight className="ml-2 w-4 h-4" />
               </Link>
@@ -164,7 +181,7 @@ export default function BlogPost() {
             <p className="text-primary text-xs font-semibold tracking-widest uppercase mb-6">Related Articles</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {related.map((rp, i) => (
-                <Link key={i} href={`/blog/${rp.slug}`}>
+                <Link key={i} href={articlePath(rp.slug)}>
                   <div className="rounded-xl border border-border/50 bg-card/20 p-6 hover:border-primary/30 transition-colors cursor-pointer group h-full flex flex-col">
                     <div className="flex items-center gap-2 mb-3">
                       <span className="text-xs font-semibold text-primary">{rp.category}</span>

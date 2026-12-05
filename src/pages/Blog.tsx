@@ -93,7 +93,9 @@ export default function Blog() {
   );
 
   const articlePath = (slug: string) =>
-    `/blog/${encodeURIComponent(slug)}`;
+    activeMarket
+      ? `${marketPath(activeMarket, "blog").replace(/\/$/, "")}/${encodeURIComponent(slug)}`
+      : `/blog/${encodeURIComponent(slug)}`;
 
   return (
     <div className="pt-24 min-h-screen text-foreground">

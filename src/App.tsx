@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Switch,
   Route,
@@ -49,7 +49,6 @@ import Terms from "@/pages/Terms";
 import Industries from "@/pages/Industries";
 import IndustryPage from "@/pages/IndustryPage";
 
-const queryClient = new QueryClient();
 
 /**
  * BLUE OAK — SCROLL RESTORATION
@@ -407,11 +406,14 @@ function Router() {
   );
 }
 
-function App() {
+function App({ ssrPath }: { ssrPath?: string }) {
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter
+          ssrPath={ssrPath}
           base={import.meta.env.BASE_URL.replace(/\/$/, "")}
         >
           <Router />
