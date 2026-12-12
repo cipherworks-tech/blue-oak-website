@@ -5,8 +5,9 @@ import {
   MessageSquare, Globe, MapPin, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { BRAND } from "@/lib/marketConfig";
+import { marketFromPath, marketPath } from "@/lib/marketRoutes";
 import { useMarketPreference } from "@/lib/useMarketPreference";
 import { submitLead } from "@/lib/webhook";
 
@@ -82,18 +83,23 @@ function FAQItem({ q, a }: { q: string; a: string }) {
   );
 }
 
-function SnapshotForm() {
+function SnapshotForm({ routeMarket }: { routeMarket: "US" | "JM" | null }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { market: knownMarket, setMarket } = useMarketPreference();
-  const [selectedMarket, setSelectedMarket] = useState<"US" | "JM" | "">(knownMarket ?? "");
+  const [selectedMarket, setSelectedMarket] = useState<"US" | "JM" | "">(routeMarket ?? knownMarket ?? "");
 
   useEffect(() => {
+    if (routeMarket) {
+      setSelectedMarket(routeMarket);
+      setMarket(routeMarket);
+      return;
+    }
     if (!selectedMarket && knownMarket) {
       setSelectedMarket(knownMarket);
     }
-  }, [knownMarket, selectedMarket]);
+  }, [routeMarket, knownMarket, selectedMarket, setMarket]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -228,21 +234,30 @@ function SnapshotForm() {
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Market *</label>
-          <select required name="market" value={selectedMarket}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "US" || v === "JM") {
-                setSelectedMarket(v);
-                setMarket(v);
-              } else {
-                setSelectedMarket("");
-              }
-            }}
-            className={`${inputClass} appearance-none`}>
-            <option value="">Select market</option>
-            <option value="US">United States</option>
-            <option value="JM">Jamaica</option>
-          </select>
+          {routeMarket ? (
+            <>
+              <input type="hidden" name="market" value={routeMarket} />
+              <div className={`${inputClass} flex items-center`}>
+                {routeMarket === "US" ? "United States" : "Jamaica"}
+              </div>
+            </>
+          ) : (
+            <select required name="market" value={selectedMarket}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "US" || v === "JM") {
+                  setSelectedMarket(v);
+                  setMarket(v);
+                } else {
+                  setSelectedMarket("");
+                }
+              }}
+              className={`${inputClass} appearance-none`}>
+              <option value="">Select market</option>
+              <option value="US">United States</option>
+              <option value="JM">Jamaica</option>
+            </select>
+          )}
         </div>
       </div>
 
@@ -284,6 +299,9 @@ function SnapshotForm() {
 }
 
 export default function RevenueSnapshot() {
+  const [location] = useLocation();
+  const routeMarket = marketFromPath(location);
+
   return (
     <div className="pt-24 min-h-screen text-foreground">
       <div className="container mx-auto px-4 max-w-6xl py-16">
@@ -304,7 +322,7 @@ export default function RevenueSnapshot() {
           </motion.p>
           <motion.div variants={fadeUp} className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/[0.05] text-sm text-muted-foreground">
             <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
-            Serving Jamaica and the United States
+            {routeMarket === "US" ? "Serving businesses across the United States" : routeMarket === "JM" ? "Serving businesses across Jamaica" : "Serving Jamaica and the United States"}
           </motion.div>
         </motion.div>
 
@@ -342,7 +360,7 @@ export default function RevenueSnapshot() {
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                 The Revenue Snapshot™ is <strong className="text-foreground">not</strong> a comprehensive Revenue Infrastructure Assessment™. It is designed to provide useful initial observations and determine whether deeper analysis may be worthwhile.
               </p>
-              <Link href="/revenue-infrastructure-assessment" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:gap-2.5 transition-all">
+              <Link href={routeMarket ? marketPath(routeMarket, "assessment") : "/revenue-infrastructure-assessment"} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:gap-2.5 transition-all">
                 Learn about the Assessment <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </motion.div>
@@ -356,10 +374,11 @@ export default function RevenueSnapshot() {
               >
                 <MessageSquare className="w-4 h-4 text-primary" />
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Email — Both Markets</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">{routeMarket ? "Email" : "Email — Both Markets"}</p>
                   <p className="text-sm">{BRAND.email}</p>
                 </div>
               </a>
+              {routeMarket !== "US" && (
               <a
                 href={BRAND.jamaicaWhatsAppHref}
                 target="_blank" rel="noopener noreferrer"
@@ -371,6 +390,8 @@ export default function RevenueSnapshot() {
                   <p className="text-sm">{BRAND.jamaicaWhatsApp}</p>
                 </div>
               </a>
+              )}
+              {routeMarket !== "JM" && (
               <a
                 href={BRAND.usPhoneHref ?? "#"}
                 className="flex items-center gap-3 rounded-xl border border-border/40 bg-white/[0.02] p-4 hover:border-primary/30 transition-colors"
@@ -381,6 +402,7 @@ export default function RevenueSnapshot() {
                   <p className="text-sm">+1 (248) 988-0542</p>
                 </div>
               </a>
+              )}
             </motion.div>
           </motion.div>
 
@@ -396,7 +418,7 @@ export default function RevenueSnapshot() {
               <p className="text-sm text-muted-foreground mb-7">
                 Complete the form and we will review your submission and be in touch with initial observations.
               </p>
-              <SnapshotForm />
+              <SnapshotForm routeMarket={routeMarket} />
             </div>
           </motion.div>
         </div>
@@ -426,12 +448,12 @@ export default function RevenueSnapshot() {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 mt-7">
             <Button asChild variant="outline" size="sm" className="font-semibold bg-transparent border-border hover:bg-white/5">
-              <Link href="/revenue-infrastructure-assessment">
+              <Link href={routeMarket ? marketPath(routeMarket, "assessment") : "/revenue-infrastructure-assessment"}>
                 Learn About the Assessment <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="sm" className="font-semibold bg-transparent border-border hover:bg-white/5">
-              <Link href="/pricing">View Pricing</Link>
+              <Link href={routeMarket ? marketPath(routeMarket, "pricing") : "/pricing"}>View Pricing</Link>
             </Button>
           </div>
         </motion.div>
@@ -446,9 +468,14 @@ export default function RevenueSnapshot() {
             <h2 className="text-2xl font-extrabold tracking-tight">About the Revenue Snapshot™</h2>
           </motion.div>
           <div className="space-y-2">
-            {FAQS.map((faq, i) => (
+            {FAQS.filter((faq) => routeMarket !== "US" || faq.q !== "Do you serve businesses in Jamaica?").map((faq, i) => (
               <motion.div key={i} variants={fadeUp}>
-                <FAQItem q={faq.q} a={faq.a} />
+                <FAQItem
+                  q={faq.q}
+                  a={routeMarket === "JM" && faq.q === "Do you serve businesses in Jamaica?"
+                    ? "Yes. Blue Oak serves businesses throughout Jamaica. Your Snapshot request will be handled for the Jamaican market."
+                    : faq.a}
+                />
               </motion.div>
             ))}
           </div>

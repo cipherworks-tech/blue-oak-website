@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Target, Zap, Users, TrendingUp, Shield, Eye, Building2, Home, Wrench, BarChart3, Globe, MapPin } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { marketFromPath, marketPath } from "@/lib/marketRoutes";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -19,6 +20,9 @@ const WHO_WE_SERVE = [
 ];
 
 export default function About() {
+  const [location] = useLocation();
+  const routeMarket = marketFromPath(location);
+
   return (
     <div className="pt-24 min-h-screen text-foreground">
 
@@ -87,7 +91,11 @@ export default function About() {
                   A world where no business loses revenue it already earned the right to.
                 </p>
                 <p className="text-muted-foreground text-sm leading-relaxed mt-auto">
-                  Every business that generates demand deserves the infrastructure to capture it. Blue Oak exists to make that infrastructure accessible — in Jamaica, the United States, and beyond.
+                  {routeMarket === "US"
+                    ? "Every business that generates demand deserves the infrastructure to capture it. Blue Oak makes that infrastructure accessible to businesses across the United States."
+                    : routeMarket === "JM"
+                      ? "Every business that generates demand deserves the infrastructure to capture it. Blue Oak makes that infrastructure accessible to businesses across Jamaica."
+                      : "Every business that generates demand deserves the infrastructure to capture it. Blue Oak exists to make that infrastructure accessible — in Jamaica, the United States, and beyond."}
                 </p>
               </motion.div>
 
@@ -152,7 +160,11 @@ export default function About() {
               <p className="text-primary text-xs font-semibold tracking-widest uppercase mb-4">Who We Serve</p>
               <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">Built for Local and Regional Businesses</h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Blue Oak serves businesses in Jamaica and the United States that generate consistent demand but need better systems to capture, convert, and retain it.
+                {routeMarket === "US"
+                  ? "Blue Oak serves businesses across the United States that generate consistent demand but need better systems to capture, convert, and retain it."
+                  : routeMarket === "JM"
+                    ? "Blue Oak serves businesses across Jamaica that generate consistent demand but need better systems to capture, convert, and retain it."
+                    : "Blue Oak serves businesses in Jamaica and the United States that generate consistent demand but need better systems to capture, convert, and retain it."}
               </p>
             </motion.div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -202,19 +214,27 @@ export default function About() {
                   <p className="text-primary text-xs font-semibold tracking-widest uppercase mb-5">Founder &amp; CEO — Blue Oak Revenue Infrastructure™</p>
 
                   <p className="text-muted-foreground leading-relaxed mb-5">
-                    Mark Jobson is the founder and chief executive of Blue Oak Automation LLC, a Michigan-registered Revenue Infrastructure company serving businesses in Jamaica and the United States.
+                    {routeMarket === "US"
+                    ? "Mark Jobson is the founder and chief executive of Blue Oak Automation LLC, a Michigan-registered Revenue Infrastructure company serving businesses across the United States."
+                    : routeMarket === "JM"
+                      ? "Mark Jobson is the founder and chief executive of Blue Oak Automation LLC, a Michigan-registered Revenue Infrastructure company serving businesses in Jamaica."
+                      : "Mark Jobson is the founder and chief executive of Blue Oak Automation LLC, a Michigan-registered Revenue Infrastructure company serving businesses in Jamaica and the United States."}
                   </p>
                   <p className="text-muted-foreground leading-relaxed mb-5">
                     With a background in enterprise IT, UNIX systems administration, and Cisco networking, Mark built Blue Oak on the principle that businesses face different constraints — some need more demand, others are losing the demand they already generate. The discipline is diagnosis before prescription: identify where revenue is actually constrained, then build the systems that address it.
                   </p>
                   <p className="text-muted-foreground leading-relaxed mb-6">
-                    Blue Oak deploys revenue recovery systems, lead capture infrastructure, and operational automation for clients across Jamaica and the Detroit Metro Area, with plans to expand across both markets.
+                    {routeMarket === "US"
+                    ? "Blue Oak deploys revenue recovery systems, lead capture infrastructure, and operational systems for clients across the United States, including the Detroit Metro Area."
+                    : routeMarket === "JM"
+                      ? "Blue Oak deploys revenue recovery systems, lead capture infrastructure, and operational systems for clients across Jamaica."
+                      : "Blue Oak deploys revenue recovery systems, lead capture infrastructure, and operational automation for clients across Jamaica and the Detroit Metro Area, with plans to expand across both markets."}
                   </p>
 
                   <div className="flex flex-wrap gap-3">
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground bg-background/50 border border-border/40 px-3 py-1.5 rounded-full">
                       <MapPin className="w-3 h-3 text-primary" />
-                      Jamaica &amp; United States
+                      {routeMarket === "US" ? "United States" : routeMarket === "JM" ? "Jamaica" : "Jamaica & United States"}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground bg-background/50 border border-border/40 px-3 py-1.5 rounded-full">
                       <Globe className="w-3 h-3 text-primary" />
@@ -244,7 +264,7 @@ export default function About() {
             </p>
             <div>
               <p className="font-bold text-sm">Mark Jobson</p>
-              <p className="text-muted-foreground text-xs mt-1">Founder &amp; CEO, Blue Oak Revenue Infrastructure™ · Jamaica &amp; United States</p>
+              <p className="text-muted-foreground text-xs mt-1">{routeMarket === "US" ? "Founder &amp; CEO, Blue Oak Revenue Infrastructure™ · United States" : routeMarket === "JM" ? "Founder &amp; CEO, Blue Oak Revenue Infrastructure™ · Jamaica" : "Founder &amp; CEO, Blue Oak Revenue Infrastructure™ · Jamaica & United States"}</p>
             </div>
           </motion.div>
         </div>
@@ -277,7 +297,11 @@ export default function About() {
                 Thriving People → Prosperous Businesses → Prosperous Communities.
               </p>
               <p>
-                That is the mission: build prosperous businesses that create prosperous communities. In Jamaica. In the United States. And wherever businesses need better systems to reach their potential.
+                {routeMarket === "US"
+                  ? "That is the mission: build prosperous businesses that create prosperous communities across the United States."
+                  : routeMarket === "JM"
+                    ? "That is the mission: build prosperous businesses that create prosperous communities across Jamaica."
+                    : "That is the mission: build prosperous businesses that create prosperous communities. In Jamaica. In the United States. And wherever businesses need better systems to reach their potential."}
               </p>
             </div>
           </motion.div>
@@ -327,13 +351,13 @@ export default function About() {
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" asChild className="font-semibold px-10 shadow-[0_0_24px_rgba(212,175,55,0.3)] hover:shadow-[0_0_36px_rgba(212,175,55,0.5)] transition-shadow">
-                <Link href="/revenue-snapshot">
+                <Link href={routeMarket ? marketPath(routeMarket, "snapshot") : "/revenue-snapshot"}>
                   Request Your Revenue Snapshot™
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="font-semibold px-10 bg-transparent border-border hover:bg-white/5">
-                <Link href="/services">View Our Services</Link>
+                <Link href={routeMarket ? marketPath(routeMarket, "services") : "/services"}>View Our Services</Link>
               </Button>
             </motion.div>
           </motion.div>
